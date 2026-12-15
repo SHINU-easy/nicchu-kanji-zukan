@@ -1,2 +1,109 @@
 // 漢字の日中ちがい図鑑｜中日汉字异同图鉴 — 画面（入力した字はどこにも保存・送信しない）
-document.body.dataset.ready = '1';
+import { lookup, strokeNames, charPage } from './zukan.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const zh = s => `<span class="zh" lang="zh-CN">${s}</span>`;
+const bi = (ja, cn) => `${ja}${zh(cn)}`;
+const DRILL = 'https://shinu-easy.github.io/kanji-hanzi-drill/?k=';
+const NAVI = 'https://shinu-easy.github.io/shimei-chunichi-kanji-navi/?k=';
+let data = null;
+
+async function loadData() {
+  if (window.__ZUKAN_DATA__) return window.__ZUKAN_DATA__;
+  const r = await fetch('data/zukan.json');
+  return r.json();
+}
+
+const sec = (id, ja, cn, body) => `<section class="card" id="${id}"><h2>${ja}<span class="zh" lang="zh-CN">${cn}</span></h2>${body}</section>`;
+const tile = (label, labelZh, glyphs, cls, lang) => `<figure class="tile ${cls}">
+  <div class="glyphs" lang="${lang}">${glyphs.length ? glyphs.map(g => `<span>${esc(g)}</span>`).join('') : '<span class="none">—</span>'}</div>
+  <figcaption>${bi(label, labelZh)}</figcaption></figure>`;
+
+function kubunWords(k) {
+  if (k.startsWith('日中共通')) return bi(`日本でも使う字（${k.replace(/^日中共通（|）$/g, '')}）`, '日本也使用的字');
+  if (k.startsWith('常用・人名用外')) return bi('日本の常用漢字・人名用漢字にない字', '不在日本常用汉字、人名用汉字中的字');
+  return esc(k);
+}
+
+function renderChars(p) {
+  const jpChars = p.jp.map(j => j.c);
+  const plate = `<div class="plate">
+    ${tile('中国（簡体字）', '中国（简体字）', [p.simp], 'cn', 'zh-CN')}
+    ${tile('繁体字', '繁体字', p.fan.length ? p.fan : [p.simp], 'tw', 'zh-TW')}
+    ${tile('日本の字', '日本字形', jpChars, 'jp', 'ja')}
+  </div>`;
+  const merged = p.jp.length > 1
+    ? `<p class="note">${bi(`簡体字では同じ字になる：${esc(jpChars.join('・'))}`, `在简体字中是同一个字：${esc(jpChars.join('、'))}`)}</p>` : '';
+  const form = sec('k-form', '字形', '字形', `${plate}<p class="kubun">${kubunWords(p.kubun)}</p>${merged}`);
+
+  const onkun = p.jp.length
+    ? p.jp.map(j => `<li><b lang="ja">${esc(j.c)}</b>　${j.on.length ? `${bi('音', '音读')}：${esc(j.on.join('、'))}` : ''}${j.kun.length ? `　${bi('訓', '训读')}：${esc(j.kun.join('、'))}` : ''}</li>`).join('')
+    : `<li>${bi('日本の音読み・訓読みはありません', '没有日语的音读和训读')}</li>`;
+  const read = sec('k-read', '読み', '读音', `<dl class="rows">
+    <dt>${bi('ピンイン', '汉语拼音')}</dt><dd class="roman">${esc(p.py.join('／'))}</dd>
+    <dt>${bi('日本の読み', '日语读音')}</dt><dd><ul class="plain">${onkun}</ul></dd></dl>`);
+
+  const strokes = sec('k-strokes', '画数', '笔画数', `<table class="strokes"><tr><th lang="zh-CN">${esc(p.simp)}</th><td>${p.strokesCn ?? '—'}${bi('画', '画')}</td></tr>
+    ${p.jp.map(j => `<tr><th lang="ja">${esc(j.c)}</th><td>${j.strokes ?? '—'}${bi('画', '画')}</td></tr>`).join('')}</table>`);
+
+  const names = strokeNames(p.order);
+  const order = sec('k-order', '中国の筆順', '中国的笔顺', names.length
+    ? `<ol class="order">${names.map(n => `<li><span lang="zh-CN">${esc(n.zh)}</span><small>${esc(n.ja)}</small></li>`).join('')}</ol>
+       <p class="src">${bi('《通用规范汉字笔顺规范》GF 0023-2020 による', '依据《通用规范汉字笔顺规范》GF 0023-2020')}</p>
+       ${p.joyo ? `<p>${bi('日本の筆順は「漢字 筆順れんしゅう」で動かして見られます（下のリンク）。', '日本的笔顺可以在“汉字笔顺练习”里看动画（见下方链接）。')}</p>` : ''}`
+    : `<p>${bi('筆順のデータがありません', '没有笔顺数据')}</p>`);
+
+  let mean = '';
+  if (p.meaning || p.words.length) {
+    const m = p.meaning ? `<p class="lead">${esc(p.meaning.ja)}${p.meaning.zh ? zh(esc(p.meaning.zh)) : ''}</p>` : '';
+    const w = p.words.map(x => `<li><b lang="zh-CN">${esc(x.w)}</b> <span class="roman">${esc(x.py)}</span>${x.cls ? `<em>${esc(x.cls)}</em>` : ''}<p>${esc(x.ja)}${x.zh ? zh(esc(x.zh)) : ''}</p></li>`).join('');
+    const key = w ? `<p class="src">${bi('印：「異義」＝意味がまったく違う語、「ずれ」＝意味の一部が重なる語。日本語の注記は、語彙表（HSK・中検）の日中同形語の注記です。', '标记：“異義”＝意思完全不同的词，“ずれ”＝意思部分重合的词。')}</p>` : '';
+    mean = sec('k-mean', '意味の違い', '意思的不同', `${m}${w ? `<ul class="words">${w}</ul>` : ''}${key}`);
+  }
+  const daiji = p.daiji ? sec('k-daiji', '大字（数字の書き方）', '大写数字', `<dl class="rows">
+    <dt>${bi('中国の大写', '中国的大写')}</dt><dd lang="zh-CN" class="big">${esc(p.daiji.zh)}</dd>
+    <dt>${bi('日本の大字', '日本的大字')}</dt><dd lang="ja" class="big">${esc(p.daiji.ja)}</dd></dl>${p.daiji.note ? `<p class="src">${esc(p.daiji.note)}</p>` : ''}`) : '';
+
+  const drill = p.jp.filter(j => j.k === '常用').map(j => `<li><a href="${DRILL}${encodeURIComponent(j.c)}">${bi(`「${esc(j.c)}」の日本の筆順を練習する（漢字 筆順れんしゅう）`, `练习“${esc(j.c)}”的日本笔顺`)}</a></li>`).join('');
+  const links = sec('k-links', 'もっと調べる', '进一步了解', `<ul class="links">${drill}
+    <li><a href="${NAVI}${encodeURIComponent(p.simp)}">${bi(`“${esc(p.simp)}”を名前に使うと（氏名の中日漢字ナビ）`, `用“${esc(p.simp)}”起名时（姓名中日汉字导航）`)}</a></li></ul>`);
+  return form + read + strokes + order + mean + daiji + links;
+}
+
+function renderJpOnly(key) {
+  const r = data.jp_only[key];
+  const plate = `<div class="plate">${tile('中国（簡体字）', '中国（简体字）', [], 'cn', 'zh-CN')}${tile('繁体字', '繁体字', [], 'tw', 'zh-TW')}${tile('日本の字', '日本字形', [key], 'jp', 'ja')}</div>`;
+  return sec('k-form', '字形', '字形', `${plate}<p class="kubun">${bi(`中国では使わない字（日本だけの字・${esc(r.kind)}）`, '中国不使用的字（只在日本使用）')}</p>`)
+    + sec('k-read', '読み', '读音', `<dl class="rows"><dt>${bi('ピンイン', '汉语拼音')}</dt><dd>${bi('中国では使わない', '中国不使用')}</dd>
+      <dt>${bi('日本の読み', '日语读音')}</dt><dd lang="ja">${esc([...r.on, ...r.kun].join('、'))}</dd></dl>`)
+    + sec('k-strokes', '画数', '笔画数', `<table class="strokes"><tr><th lang="ja">${esc(key)}</th><td>${r.strokes ?? '—'}${bi('画', '画')}</td></tr></table>`);
+}
+
+function render(raw) {
+  const box = $('result');
+  const L = lookup(raw, data);
+  if (L.kind === 'empty') { box.innerHTML = `<p class="empty-state">${bi('知っている漢字を1字入れると、ここに日中のちがいが出ます。', '输入一个你认识的汉字，这里会显示中日的不同。')}</p>`; return; }
+  if (L.kind === 'notHan') { box.innerHTML = `<p class="warn">${bi('漢字を1字入れてください。', '请输入一个汉字。')}</p>`; return; }
+  if (L.kind === 'none') { box.innerHTML = `<p class="warn">${bi(`この図鑑にない字です（${esc(L.key)}）。`, `本图鉴未收录此字（${esc(L.key)}）。`)}</p>`; return; }
+  const alts = L.alts && L.alts.length
+    ? `<p class="note">${bi('ほかの簡体字の候補：', '其他简体字候选：')}${L.alts.map(a => `<button type="button" class="alt" data-k="${esc(a)}" lang="zh-CN">${esc(a)}</button>`).join('')}</p>` : '';
+  box.innerHTML = alts + (L.kind === 'jp_only' ? renderJpOnly(L.key) : renderChars(charPage(L.key, data)));
+  box.querySelectorAll('button.alt').forEach(b => b.addEventListener('click', () => { $('q').value = b.dataset.k; render(b.dataset.k); }));
+}
+
+function initialKey() {
+  const k = new URLSearchParams(location.search).get('k');
+  if (k) return k;
+  return location.hash ? decodeURIComponent(location.hash.slice(1)) : '';
+}
+
+(async () => {
+  data = await loadData();
+  const q = $('q');
+  q.addEventListener('input', () => render(q.value));
+  const k = initialKey();
+  if (k) q.value = k;
+  render(q.value);
+  document.body.dataset.ready = '1';
+})();

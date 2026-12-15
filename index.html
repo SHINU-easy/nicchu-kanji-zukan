@@ -6,21 +6,120 @@
 <title>漢字の日中ちがい図鑑｜中日汉字异同图鉴</title>
 <meta name="description" content="簡体字を入れると、日本の字との形・読み・画数・筆順・意味のちがいを日中併記で示す図鑑。">
 <style>
-/* @style-start */
-/* @style-end */
+:root{
+  --paper:#F3F5F7; --sheet:#FFFFFF; --ink:#1D2433; --sub:#5B6475; --line:#D3D9E1;
+  --ai:#2B4C7E; --ai-soft:#E6ECF5; --take:#3B775A; --take-soft:#E4F0E9;
+  --yama:#94660F; --yama-soft:#F7EED9; --akane:#A13B37;
+  --ja:"BIZ UDPGothic","Yu Gothic UI","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --zh:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif;
+  --ja-serif:"BIZ UDPMincho","Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+  --zh-serif:"SimSun","Songti SC","Noto Serif SC","Source Han Serif SC",serif;
+  --tw-serif:"PMingLiU","MingLiU","Songti TC","Noto Serif TC","Source Han Serif TC",serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:16px/1.7 var(--ja)}
+body{margin:0}
+:lang(zh-CN){font-family:var(--zh)}
+.wrap{max-width:960px;margin:0 auto;padding:28px 20px 48px}
+.zh{display:block;color:var(--sub);font-size:.86em;line-height:1.5}
+header h1{margin:0;font-size:1.55rem;line-height:1.35;font-weight:700;letter-spacing:.02em}
+header h1 .sep{color:var(--line);margin:0 .25em}
+header p{margin:.6em 0 0;max-width:44em}
+.privacy{margin-top:.8em;font-size:.88rem;color:var(--take)}
+
+.ask{margin:24px 0 0;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ask label{font-weight:700}
+.ask label .zh{font-weight:400}
+#q{width:3.2em;font:2.4rem/1.2 var(--zh-serif);text-align:center;padding:.15em;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+#q:focus,a:focus-visible,button:focus-visible{outline:3px solid #8FA9D6;outline-offset:2px}
+
+#result{margin-top:22px;display:grid;gap:16px}
+.empty-state,.warn{margin:0;padding:18px 20px;border:1px dashed var(--line);border-radius:10px;color:var(--sub)}
+.warn{color:var(--akane);border-color:var(--akane)}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:18px 22px}
+.card h2{margin:0 0 12px;font-size:1.05rem;display:flex;gap:.6em;align-items:baseline;flex-wrap:wrap}
+.card h2 .zh{display:inline;font-weight:400}
+
+/* 字形の見本（この図鑑のいちばん大事な所）：国ごとの書体で大きく並べる */
+.plate{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.tile .glyphs{flex:1;display:flex;justify-content:center;align-items:center;gap:.15em;padding:18px 8px 10px;font-size:4.6rem;line-height:1.1;min-height:7.2rem}
+.tile.cn .glyphs{font-family:var(--zh-serif);color:var(--ai)}
+.tile.tw .glyphs{font-family:var(--tw-serif);color:var(--ink)}
+.tile.jp .glyphs{font-family:var(--ja-serif);color:var(--take)}
+.tile .none{color:var(--line)}
+.tile figcaption{padding:8px 12px;font-size:.86rem;border-top:1px solid var(--line);background:var(--paper)}
+.tile.cn figcaption{border-top:3px solid var(--ai)}
+.tile.jp figcaption{border-top:3px solid var(--take)}
+.tile figcaption .zh{display:inline;margin-left:.4em}
+.kubun{margin:12px 0 0;font-size:.92rem}
+.note{margin:8px 0 0;padding:8px 12px;background:var(--yama-soft);color:var(--yama);border-radius:6px;font-size:.92rem}
+.note .zh{color:var(--yama)}
+button.alt{font:1.2rem var(--zh);margin:0 .3em;padding:.1em .5em;border:1px solid var(--yama);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+
+.rows{display:grid;grid-template-columns:11em 1fr;gap:10px 16px;margin:0}
+.rows dt{color:var(--sub);font-size:.9rem}
+.rows dt .zh{font-size:.82rem}
+.rows dd{margin:0}
+.rows dd .zh{display:inline;margin-left:.3em}
+.roman{font-family:system-ui,sans-serif;letter-spacing:.02em}
+.big{font-size:1.8rem;line-height:1.2}
+ul.plain{list-style:none;margin:0;padding:0}
+ul.plain li{margin:0 0 4px}
+ul.plain .zh{display:inline;margin-left:.2em}
+table.strokes{border-collapse:collapse}
+table.strokes th{font:1.7rem/1.2 var(--ja-serif);padding:4px 18px 4px 0;text-align:left}
+table.strokes th:lang(zh-CN){font-family:var(--zh-serif);color:var(--ai)}
+table.strokes td{font-size:1.15rem;font-variant-numeric:tabular-nums}
+table.strokes td .zh{display:inline;margin-left:.15em}
+ol.order{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+ol.order li{display:flex;flex-direction:column;align-items:center;min-width:3.4em;padding:6px 8px;border:1px solid var(--line);border-radius:8px;counter-increment:s;position:relative}
+ol.order li::before{content:counter(s);position:absolute;top:2px;left:6px;font-size:.7rem;color:var(--sub)}
+ol.order li span{font-size:1.25rem;color:var(--ai)}
+ol.order li small{font-size:.72rem;color:var(--sub)}
+ol.order{counter-reset:s}
+.src{margin:8px 0 0;font-size:.82rem;color:var(--sub)}
+.src .zh{display:inline;margin-left:.4em}
+.lead{margin:0 0 10px}
+ul.words{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ul.words li{padding:10px 12px;border-left:3px solid var(--ai);background:var(--ai-soft);border-radius:0 6px 6px 0}
+ul.words b{font-size:1.2rem}
+ul.words em{font-style:normal;font-size:.75rem;margin-left:.6em;padding:1px 6px;border-radius:9px;background:#fff;color:var(--ai)}
+ul.words p{margin:4px 0 0}
+ul.links{margin:0;padding-left:1.2em}
+ul.links .zh{display:inline;margin-left:.4em}
+a{color:var(--ai)}
+
+footer{margin-top:36px;font-size:.82rem;color:var(--sub)}
+footer p{margin:.3em 0}
+
+@media (max-width:640px){
+  .tile .glyphs{font-size:3rem;min-height:5rem}
+  .rows{grid-template-columns:1fr}
+  .tile figcaption .zh{display:block;margin:0}
+}
+@media print{.ask{display:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <h1>漢字の日中ちがい図鑑<span class="sep">｜</span><span lang="zh-CN">中日汉字异同图鉴</span></h1>
+  <p>同じ漢字でも、中国と日本では形・読み・画数・筆順・意味が違うことがあります。知っている漢字を1字入れて、ちがいを確かめましょう。<span class="zh" lang="zh-CN">同一个汉字，在中国和日本，字形、读音、笔画数、笔顺和意思有时不同。输入一个你认识的汉字，看看有什么不同。</span></p>
+  <p class="privacy">入力した字は保存も送信もしません。<span class="zh" lang="zh-CN">输入的字不会被保存，也不会被发送。</span></p>
 </header>
 <main>
-  <label for="q">漢字を1字入れてください<span class="zh" lang="zh-CN">请输入一个汉字</span></label>
-  <input id="q" type="text" autocomplete="off" maxlength="8">
+  <div class="ask">
+    <label for="q">漢字を1字<span class="zh" lang="zh-CN">输入一个汉字（简体字、繁体字或日本字形均可）</span></label>
+    <input id="q" type="text" autocomplete="off" lang="zh-CN" aria-describedby="q-hint">
+    <span id="q-hint" class="zh">例：发　张　本　一　丼</span>
+  </div>
   <section id="result" aria-live="polite"></section>
 </main>
-<footer>© 上野振宇（Shin'u UENO）</footer>
+<footer>
+  <p>© 上野振宇（Shin'u UENO）。学校教育・自身の学習には自由に使えます。商用利用のときは上野振宇へご一報ください。<span class="zh" lang="zh-CN">学校教育和个人学习可以自由使用。用于商业目的时，请事先告知上野振宇。</span></p>
+  <p>出典：《通用规范汉字表》（附件1を含む）、《通用规范汉字笔顺规范》GF 0023-2020、常用漢字表（平成22年内閣告示第2号）、Unicode Unihan（Unicode License v3）、OpenCC（Apache License 2.0）、語彙表の日中同形語の注記（上野振宇・Claude 作成）。</p>
+</footer>
 </div>
 <script type="module" src="js/ui.js"></script>
 </body>
