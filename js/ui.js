@@ -11,8 +11,10 @@ let data = null;
 
 async function loadData() {
   if (window.__ZUKAN_DATA__) return window.__ZUKAN_DATA__;
+  // @fetch-start
   const r = await fetch('data/zukan.json');
   return r.json();
+  // @fetch-end
 }
 
 const sec = (id, ja, cn, body) => `<section class="card" id="${id}"><h2>${ja}<span class="zh" lang="zh-CN">${cn}</span></h2>${body}</section>`;
