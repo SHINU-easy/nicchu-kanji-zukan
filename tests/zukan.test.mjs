@@ -27,3 +27,6 @@ test('1字のページの中身', () => {
   assert.deepEqual(p.jp.map(j => j.strokes), [9, 14, 15]);
   assert.equal(p.strokesCn, 5);
   assert.equal(p.simp, '发'); });
+test('異体字セレクターが付いた字も引ける', () => {
+  assert.equal(lookup('张︀', data).key, '张');
+  assert.equal(lookup('葛\u{E0100}', data).key, '葛'); });
