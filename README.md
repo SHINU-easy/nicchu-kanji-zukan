@@ -64,6 +64,8 @@
   常用汉字表（平成22年内阁告示第2号）。
 - 語彙表（HSK・中検）の日中同形語の注記と、数字の大字（上野振宇・Claude 作成、上野振宇が採用したもの）。\
   词汇表（HSK・中检）的日中同形词注释和数字的大写（上野振宇与 Claude 制作，经上野振宇采用）。
+- 日本の常用漢字・人名用漢字にない字は、日本での字形（在留カードの字・推定）と、上野振宇が確かめた日本語の読みを出します（読みの出どころは Unihan の kJapanese。確かめた字から順に増やしています。まだの字は読みを出しません）。\
+  不在日本常用汉字、人名用汉字中的字，会显示日本的字形（在留卡上的字・推测）和上野振宇核实过的日语读音（读音出自 Unihan 的 kJapanese，核实后陆续增加，尚未核实的字不显示读音）。
 - Unicode Unihan Database・EquivalentUnifiedIdeograph — Unicode License v3（`LICENSE-Unicode.txt`）。\
   Unicode Unihan Database、EquivalentUnifiedIdeograph — Unicode License v3（`LICENSE-Unicode.txt`）。
 - OpenCC — Apache License 2.0（`LICENSE-OpenCC-Apache-2.0.txt`・`NOTICE-OpenCC.txt`）。\
