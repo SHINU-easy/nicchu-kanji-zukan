@@ -61,5 +61,6 @@ export function charPage(key, data) {
   const r = data.chars[key];
   if (!r) return null;
   return { simp: key, fan: r.fan, jp: r.jp, py: r.py, strokesCn: r.strokes_cn, kubun: r.kubun,
-           order: r.order, words: r.words || [], meaning: r.meaning || null, daiji: r.daiji || null, joyo: r.joyo };
+           order: r.order, words: r.words || [], meaning: r.meaning || null, daiji: r.daiji || null, joyo: r.joyo,
+           yomi: r.yomi || null, zj: r.zj || null };
 }

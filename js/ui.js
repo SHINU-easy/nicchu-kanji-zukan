@@ -33,14 +33,21 @@ function renderChars(p) {
   const plate = `<div class="plate">
     ${tile('中国（簡体字）', '中国（简体字）', [p.simp], 'cn', 'zh-CN')}
     ${tile('繁体字', '繁体字', p.fan.length ? p.fan : [p.simp], 'tw', 'zh-TW')}
-    ${tile('日本の字', '日本字形', jpChars, 'jp', 'ja')}
+    ${!jpChars.length && p.yomi ? tile('日本での字形（戸籍には使えない）', '日本的字形（不可用于户籍）', [p.zj], 'jp nojp', 'ja') : tile('日本の字', '日本字形', jpChars, 'jp', 'ja')}
   </div>`;
   const merged = p.jp.length > 1
     ? `<p class="note">${bi(`簡体字では同じ字になる：${esc(jpChars.join('・'))}`, `在简体字中是同一个字：${esc(jpChars.join('、'))}`)}</p>` : '';
   const form = sec('k-form', '字形', '字形', `${plate}<p class="kubun">${kubunWords(p.kubun)}</p>${merged}`);
 
+  // 戸籍に使えない字の日本語の読み（上野先生が確かめたものだけ。2026-12-16）
+  const yomiRows = y => `<li><b lang="ja" class="nojp">${esc(p.zj)}</b>　${y.on.length || y.kun.length
+      ? `${y.on.length ? `${bi('音', '音读')}：${esc(y.on.join('、'))}` : ''}${y.kun.length ? `　${bi('訓', '训读')}：${esc(y.kun.join('、'))}` : ''}`
+      : bi('日本でふつうに使う読みはありません', '在日本没有常用的读音')}</li>`
+    + (y.ref.length ? `<li class="src">${bi('参考（ふだんは使わない読み）', '参考（平时不用的读音）')}：<span lang="ja">${esc(y.ref.join('、'))}</span></li>` : '')
+    + `<li class="src">${bi('常用漢字・人名用漢字にない字なので、日本の戸籍には使えません。読みは Unicode の漢字データ Unihan によります。', '不在常用汉字、人名用汉字中，不能用于日本户籍。读音依据 Unicode 汉字数据库 Unihan。')}</li>`;
   const onkun = p.jp.length
     ? p.jp.map(j => `<li><b lang="ja">${esc(j.c)}</b>　${j.on.length ? `${bi('音', '音读')}：${esc(j.on.join('、'))}` : ''}${j.kun.length ? `　${bi('訓', '训读')}：${esc(j.kun.join('、'))}` : ''}</li>`).join('')
+    : p.yomi ? yomiRows(p.yomi)
     : `<li>${bi('日本の音読み・訓読みはありません', '没有日语的音读和训读')}</li>`;
   const read = sec('k-read', '読み', '读音', `<dl class="rows">
     <dt>${bi('ピンイン', '汉语拼音')}</dt><dd class="roman">${esc(p.py.join('／'))}</dd>

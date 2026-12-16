@@ -92,3 +92,14 @@ def test_badge_key(page, base_url):
     open_app(page, base_url)
     fill(page, "发")
     assert "意味の一部が重なる" in page.inner_text("#k-mean")
+
+
+def test_yomi_not_koseki(page, base_url):
+    # 戸籍に使えない字：日本での字形と、上野先生が確かめた読み（2026-12-16）
+    open_app(page, base_url)
+    fill(page, "邓")
+    assert "鄧" in page.inner_text("#k-form") and "戸籍には使えない" in page.inner_text("#k-form")
+    rd = page.inner_text("#k-read")
+    assert "トウ" in rd and "ドウ" in rd and "参考" in rd
+    fill(page, "圾")  # まだ確かめていない字は出さない
+    assert "日本の音読み・訓読みはありません" in page.inner_text("#k-read")
