@@ -145,6 +145,18 @@ def test_plate_glyph_align(page, base_url):
         for c in ("欧", "发"):
             fill(page, c)
             boxes = page.eval_on_selector_all(".plate .glyphs span", "ss => ss.map(s => { const r = s.getBoundingClientRect(); return [r.top, r.height]; })")
-            assert len({round(t) for t, h in boxes}) == 1 and len({round(h) for t, h in boxes}) == 1, (w, c, boxes)
+            two_rows = w < 640 and c == "发"  # スマホで字が3つの欄は2段（上の段の高さはそろう）
+            assert (two_rows or len({round(t) for t, h in boxes}) == 1) and len({round(h) for t, h in boxes}) == 1, (w, c, boxes)
             bg = page.eval_on_selector(".plate .glyphs span", "s => getComputedStyle(s).backgroundImage")
             assert "svg" in bg
+
+
+def test_plate_two_rows_on_phone(page, base_url):
+    # スマホでは字が3つ以上の欄を2段にして、1段のときより大きくする（2026-12-17）
+    page.set_viewport_size({"width": 390, "height": 900})
+    open_app(page, base_url)
+    fill(page, "发")
+    tops = page.eval_on_selector_all(".tile.jp .glyphs span", "ss => ss.map(s => Math.round(s.getBoundingClientRect().top))")
+    assert len(tops) == 3 and len(set(tops)) == 2
+    h = page.eval_on_selector(".tile.jp .glyphs span", "s => s.getBoundingClientRect().height")
+    assert h > 38, h  # 1段のとき（約28px）より大きい

@@ -103,6 +103,10 @@ footer p{margin:.3em 0}
 
 @media (max-width:640px){
   .tile .glyphs{font-size:3rem;padding:12px 6px}
+  /* 字が3つ以上の欄は、スマホでは2つずつ2段に並べて大きくする（2026-12-17 上野先生の選択） */
+  .tile .glyphs.n3,.tile .glyphs.n4{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;align-content:center;gap:.03em;height:1.78em}
+  .tile .glyphs.n3 span,.tile .glyphs.n4 span{font-size:.66em}
+  .tile .glyphs.n3 span:nth-child(3):last-child{grid-column:1/-1;justify-self:center}
   .rows{grid-template-columns:1fr}
   .tile figcaption .zh{display:block;margin:0}
 }
