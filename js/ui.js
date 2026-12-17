@@ -83,10 +83,16 @@ function renderChars(p) {
 function renderJpOnly(key) {
   const r = data.jp_only[key];
   const plate = `<div class="plate">${tile('中国（簡体字）', '中国（简体字）', [], 'cn', 'zh-CN')}${tile('繁体字', '繁体字', [], 'tw', 'zh-TW')}${tile('日本の字', '日本字形', [key], 'jp', 'ja')}</div>`;
-  return sec('k-form', '字形', '字形', `${plate}<p class="kubun">${bi(`中国では使わない字（日本だけの字・${esc(r.kind)}）`, '中国不使用的字（只在日本使用）')}</p>`)
+  const kubun = r.cn
+    ? bi(`中国では使わない字形（日本の字・${esc(r.kind)}）。中国では“${esc(r.cn)}”の字を使います。`, `中国不使用这个字形，相应地用“${esc(r.cn)}”。`)
+    : bi(`中国では使わない字（日本だけの字・${esc(r.kind)}）`, '中国不使用的字（只在日本使用）');
+  const cnBtn = r.cn ? `<dt>${bi('対応する字', '对应的字')}</dt><dd><button type="button" class="alt" data-k="${esc(r.cn)}" lang="zh-CN">${esc(r.cn)}</button></dd>` : '';
+  const say = (r.cn || r.say) ? sec('k-mean', '中国語では', '在中文里', `<dl class="rows">${cnBtn}${r.say ? `<dt>${bi('言い方', '说法')}</dt><dd lang="ja">${esc(r.say)}</dd>` : ''}</dl>`) : '';
+  return sec('k-form', '字形', '字形', `${plate}<p class="kubun">${kubun}</p>`)
     + sec('k-read', '読み', '读音', `<dl class="rows"><dt>${bi('ピンイン', '汉语拼音')}</dt><dd>${bi('中国では使わない', '中国不使用')}</dd>
       <dt>${bi('日本の読み', '日语读音')}</dt><dd lang="ja">${esc([...r.on, ...r.kun].join('、'))}</dd></dl>`)
-    + sec('k-strokes', '画数', '笔画数', `<table class="strokes"><tr><th lang="ja">${esc(key)}</th><td>${r.strokes ?? '—'}${bi('画', '画')}</td></tr></table>`);
+    + sec('k-strokes', '画数', '笔画数', `<table class="strokes"><tr><th lang="ja">${esc(key)}</th><td>${r.strokes ?? '—'}${bi('画', '画')}</td></tr></table>`)
+    + say;
 }
 
 function render(raw) {
