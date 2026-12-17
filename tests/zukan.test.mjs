@@ -11,6 +11,7 @@ test('簡体字・繁体字・日本の字で引ける', () => {
   assert.equal(lookup('髪', data).key, '发');
   assert.equal(lookup('張', data).key, '张'); });
 test('日本だけの字', () => assert.deepEqual([lookup('丼', data).kind, lookup('丼', data).key], ['jp_only', '丼']));
+test('中国に対応する字がある日本だけの字も、その字を引く', () => { assert.equal(lookup('彫', data).kind, 'jp_only'); assert.equal(lookup('姪', data).key, '姪'); assert.equal(lookup('勤', data).key, '勤'); });
 test('空・漢字でない・図鑑にない字', () => {
   assert.equal(lookup('', data).kind, 'empty');
   assert.equal(lookup('  ', data).kind, 'empty');

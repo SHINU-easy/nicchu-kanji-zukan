@@ -34,6 +34,8 @@ export function lookup(raw, data) {
   // 1字目（異体字セレクターは前の字に付ける）
   let ch = chars[0];
   for (const c of chars.slice(1)) { if (/[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u.test(c)) ch += c; else break; }
+  // 日本だけの字（彫・姪など）は、中国の字に直さずにその字のカードを出す（2026-12-17 上野先生の選択）
+  if (data.jp_only[ch]) return { kind: 'jp_only', key: ch, alts: [] };
   const n = normalizeInput(ch, data);
   if (n.simp) return { kind: 'chars', key: n.simp, from: n.from, alts: (data.alt && data.alt[n.from]) || [] };
   const plain = Array.from(ch.replace(VS_RE, '')).map(x => RADICALS.get(x) || x).join('');

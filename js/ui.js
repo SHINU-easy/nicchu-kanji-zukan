@@ -37,7 +37,15 @@ function renderChars(p) {
   </div>`;
   const merged = p.jp.length > 1
     ? `<p class="note">${bi(`簡体字では同じ字になる：${esc(jpChars.join('・'))}`, `在简体字中是同一个字：${esc(jpChars.join('、'))}`)}</p>` : '';
-  const form = sec('k-form', '字形', '字形', `${plate}<p class="kubun">${kubunWords(p.kubun)}</p>${merged}`);
+  // 日本だけの字のうち、中国ではこの字にあたる字（彫→雕、働→动など。2026-12-17 上野先生の選択）
+  const jpOnly = Object.entries(data.jp_only).filter(([k, v]) => v.cn === p.simp && !jpChars.includes(k.normalize('NFC')))
+    .map(([k, v]) => { const kd = v.kind.replace(/（.*）/, ''); return { k, ja: kd, zh: kd.replace('漢字', '汉字') }; });
+  const btn = x => `<button type="button" class="alt" data-k="${esc(x.k)}" lang="ja">${esc(x.k)}</button>`;
+  const jpOnlyNote = jpOnly.length
+    ? `<p class="note">${jpChars.length
+      ? bi(`日本の${jpOnly.map(x => `“${btn(x)}”（${esc(x.ja)}）`).join('・')}も、中国ではこの字にあたります。`, `日本的${jpOnly.map(x => `“${btn(x)}”（${esc(x.zh)}）`).join('、')}在中国也对应这个字。`)
+      : bi(`日本では${jpOnly.map(x => `“${btn(x)}”（${esc(x.ja)}）`).join('・')}を使います。`, `在日本用${jpOnly.map(x => `“${btn(x)}”（${esc(x.zh)}）`).join('、')}。`)}</p>` : '';
+  const form = sec('k-form', '字形', '字形', `${plate}<p class="kubun">${kubunWords(p.kubun)}</p>${merged}${jpOnlyNote}`);
 
   // 戸籍に使えない字の日本語の読み（上野先生が確かめたものだけ。2026-12-16）
   const yomiRows = y => `<li><b lang="ja" class="nojp">${esc(p.zj)}</b>　${y.on.length || y.kun.length

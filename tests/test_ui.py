@@ -42,6 +42,22 @@ def test_jp_only_page(page, base_url):
     assert "中国では使わない" in t and "丼" in t
 
 
+def test_jp_only_with_cn(page, base_url):
+    # 日本だけの字は中国の字に直さずに出し、中国の字のカードから日本の字へ移れる（2026-12-17）
+    open_app(page, base_url)
+    fill(page, "彫")
+    t = page.inner_text("#result")
+    assert "“雕”の字を使います" in t and "雕刻" in t
+    fill(page, "雕")
+    assert "日本では“彫”（常用漢字）を使います" in page.inner_text("#k-form")
+    page.click("#k-form button.alt")
+    assert "雕刻" in page.inner_text("#result")
+    fill(page, "动")
+    assert "日本の“働”（常用漢字）も、中国ではこの字にあたります" in page.inner_text("#k-form")
+    fill(page, "勤")
+    assert "日本の" not in page.inner_text("#k-form").split("中国ではこの字")[0][-30:] and "中国ではこの字にあたります" not in page.inner_text("#k-form")
+
+
 def test_links(page, base_url):
     open_app(page, base_url)
     fill(page, "张")
