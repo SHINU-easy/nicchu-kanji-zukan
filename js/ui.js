@@ -7,7 +7,16 @@ const zh = s => `<span class="zh" lang="zh-CN">${s}</span>`;
 const bi = (ja, cn) => `${ja}${zh(cn)}`;
 // 漢字辞典オンライン：漢字1字の「と一致する」検索で、その字のページに移る（2026-12-17 上野先生指示。氏名ナビと同じ）
 const JITENON = c => `https://kanji.jitenon.jp/cat/search?getdata=${c.codePointAt(0).toString(16).toUpperCase()}&search=match&how=%E6%BC%A2%E5%AD%97`;
-const jitenonLi = c => `<li><a class="jitenon" href="${JITENON(c)}" target="_blank" rel="noopener">${bi(`「${esc(c)}」を漢字辞典オンラインで見る`, `在“漢字辞典オンライン”查看“${esc(c)}”`)}</a></li>`;
+// 「もっと調べる」のリンクはアイコン付きのボタン（筆：筆順、本：漢字辞典、名札：氏名ナビ。2026-12-17 上野先生指示。氏名ナビと同じ形）
+const IC = {
+  drill: '<path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5 4 20zM13.5 7l3.5 3.5"/>',
+  jitenon: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7.5h6M9 11h6"/>',
+  navi: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zM6.5 15c.6-1.6 1.7-2.4 2.75-2.4S11.4 13.4 12 15M14.5 10h4M14.5 13.5h3"/><circle cx="9.25" cy="10" r="1.6"/>',
+};
+const svgIc = (d, cls) => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const EXT = '<path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';
+const icLi = (kind, href, ja, cn) => `<li><a class="ic-link ${kind}" href="${href}" target="_blank" rel="noopener">${svgIc(IC[kind], 'ic')}<span class="t">${bi(ja, cn)}</span>${svgIc(EXT, 'ext')}</a></li>`;
+const jitenonLi = c => icLi('jitenon', JITENON(c), `「${esc(c)}」を漢字辞典オンラインで見る`, `在“漢字辞典オンライン”查看“${esc(c)}”`);
 const DRILL = 'https://shinu-easy.github.io/kanji-hanzi-drill/?k=';
 const NAVI = 'https://shinu-easy.github.io/shimei-chunichi-kanji-navi/?k=';
 let data = null;
@@ -96,10 +105,10 @@ function renderChars(p) {
     <dt>${bi('中国の大写', '中国的大写')}</dt><dd lang="zh-CN" class="big">${esc(p.daiji.zh)}</dd>
     <dt>${bi('日本の大字', '日本的大字')}</dt><dd lang="ja" class="big">${esc(p.daiji.ja)}</dd></dl>${p.daiji.note ? `<p class="src">${esc(p.daiji.note)}</p>` : ''}`) : '';
 
-  const drill = p.jp.filter(j => j.k === '常用').map(j => `<li><a href="${DRILL}${encodeURIComponent(j.c)}">${bi(`「${esc(j.c)}」の日本の筆順を練習する（漢字 筆順れんしゅう）`, `练习“${esc(j.c)}”的日本笔顺`)}</a></li>`).join('');
+  const drill = p.jp.filter(j => j.k === '常用').map(j => icLi('drill', `${DRILL}${encodeURIComponent(j.c)}`, `「${esc(j.c)}」の日本の筆順を練習する（漢字 筆順れんしゅう）`, `练习“${esc(j.c)}”的日本笔顺`)).join('');
   const jitenon = (p.jp.length ? p.jp.map(j => j.c) : (p.zj ? [p.zj] : [])).map(jitenonLi).join('');
   const links = sec('k-links', 'もっと調べる', '进一步了解', `<ul class="links">${jitenon}${drill}
-    <li><a href="${NAVI}${encodeURIComponent(p.simp)}">${bi(`“${esc(p.simp)}”を名前に使うと（氏名の中日漢字ナビ）`, `用“${esc(p.simp)}”起名时（姓名中日汉字导航）`)}</a></li></ul>`);
+    ${icLi('navi', `${NAVI}${encodeURIComponent(p.simp)}`, `“${esc(p.simp)}”を名前に使うと（氏名の中日漢字ナビ）`, `用“${esc(p.simp)}”起名时（姓名中日汉字导航）`)}</ul>`);
   return form + read + strokes + order + mean + daiji + links;
 }
 

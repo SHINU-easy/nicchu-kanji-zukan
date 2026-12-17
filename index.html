@@ -94,8 +94,12 @@ ul.words li{padding:10px 12px;border-left:3px solid var(--ai);background:var(--a
 ul.words b{font-size:1.2rem}
 ul.words em{font-style:normal;font-size:.75rem;margin-left:.6em;padding:1px 6px;border-radius:9px;background:#fff;color:var(--ai)}
 ul.words p{margin:4px 0 0}
-ul.links{margin:0;padding-left:1.2em}
-ul.links .zh{display:inline;margin-left:.4em}
+ul.links{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}  /* アイコン付きのボタン（2026-12-17） */
+.ic-link{display:flex;align-items:center;gap:.6em;padding:.45em .75em;border:1px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);text-decoration:none;line-height:1.35}
+.ic-link:hover{border-color:var(--ai);background:var(--ai-soft)}
+.ic-link .ic{flex:none;width:1.5em;height:1.5em;color:var(--ai)}
+.ic-link .ext{flex:none;width:1em;height:1em;color:var(--sub);margin-left:auto}
+.ic-link .t .zh{display:block;color:var(--sub);font-size:.88em}
 a{color:var(--ai)}
 
 footer{margin-top:36px;font-size:.82rem;color:var(--sub)}
