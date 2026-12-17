@@ -48,6 +48,8 @@
   只查一个字：`?k=字`（如 `?k=发`）或 `#字`。
 - 名前に使う字のことは「[氏名の中日漢字ナビ](https://shinu-easy.github.io/shimei-chunichi-kanji-navi/)」へリンクします。\
   关于起名用的字，会链接到“[姓名中日汉字导航](https://shinu-easy.github.io/shimei-chunichi-kanji-navi/)”。
+- 日本の字は、[漢字辞典オンライン](https://kanji.jitenon.jp/)のその字のページ（読み・意味・部首・画数など）へリンクします。\
+  日本字形可以链接到“[漢字辞典オンライン](https://kanji.jitenon.jp/)”中该字的页面（读音、意思、部首、笔画数等）。
 
 ## 入力した字は保存しません｜不保存输入的字
 

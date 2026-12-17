@@ -5,6 +5,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const zh = s => `<span class="zh" lang="zh-CN">${s}</span>`;
 const bi = (ja, cn) => `${ja}${zh(cn)}`;
+// 漢字辞典オンライン：漢字1字の「と一致する」検索で、その字のページに移る（2026-12-17 上野先生指示。氏名ナビと同じ）
+const JITENON = c => `https://kanji.jitenon.jp/cat/search?getdata=${c.codePointAt(0).toString(16).toUpperCase()}&search=match&how=%E6%BC%A2%E5%AD%97`;
+const jitenonLi = c => `<li><a class="jitenon" href="${JITENON(c)}" target="_blank" rel="noopener">${bi(`「${esc(c)}」を漢字辞典オンラインで見る`, `在“漢字辞典オンライン”查看“${esc(c)}”`)}</a></li>`;
 const DRILL = 'https://shinu-easy.github.io/kanji-hanzi-drill/?k=';
 const NAVI = 'https://shinu-easy.github.io/shimei-chunichi-kanji-navi/?k=';
 let data = null;
@@ -94,7 +97,8 @@ function renderChars(p) {
     <dt>${bi('日本の大字', '日本的大字')}</dt><dd lang="ja" class="big">${esc(p.daiji.ja)}</dd></dl>${p.daiji.note ? `<p class="src">${esc(p.daiji.note)}</p>` : ''}`) : '';
 
   const drill = p.jp.filter(j => j.k === '常用').map(j => `<li><a href="${DRILL}${encodeURIComponent(j.c)}">${bi(`「${esc(j.c)}」の日本の筆順を練習する（漢字 筆順れんしゅう）`, `练习“${esc(j.c)}”的日本笔顺`)}</a></li>`).join('');
-  const links = sec('k-links', 'もっと調べる', '进一步了解', `<ul class="links">${drill}
+  const jitenon = (p.jp.length ? p.jp.map(j => j.c) : (p.zj ? [p.zj] : [])).map(jitenonLi).join('');
+  const links = sec('k-links', 'もっと調べる', '进一步了解', `<ul class="links">${jitenon}${drill}
     <li><a href="${NAVI}${encodeURIComponent(p.simp)}">${bi(`“${esc(p.simp)}”を名前に使うと（氏名の中日漢字ナビ）`, `用“${esc(p.simp)}”起名时（姓名中日汉字导航）`)}</a></li></ul>`);
   return form + read + strokes + order + mean + daiji + links;
 }
@@ -111,7 +115,8 @@ function renderJpOnly(key) {
     + sec('k-read', '読み', '读音', `<dl class="rows"><dt>${bi('ピンイン', '汉语拼音')}</dt><dd>${bi('中国では使わない', '中国不使用')}</dd>
       <dt>${bi('日本の読み', '日语读音')}</dt><dd lang="ja">${esc([...r.on, ...r.kun].join('、'))}</dd></dl>`)
     + sec('k-strokes', '画数', '笔画数', `<table class="strokes"><tr><th lang="ja">${esc(key)}</th><td>${r.strokes ?? '—'}${bi('画', '画')}</td></tr></table>`)
-    + say;
+    + say
+    + sec('k-links', 'もっと調べる', '进一步了解', `<ul class="links">${jitenonLi(key)}</ul>`);
 }
 
 function render(raw) {

@@ -168,3 +168,14 @@ def test_plate_label_kantaiji(page, base_url):
     fill(page, "欧")
     t = page.inner_text(".tile.cn figcaption")
     assert t.startswith("簡体字") and "中国" not in t
+
+
+def test_jitenon_link(page, base_url):
+    # 日本の字に漢字辞典オンラインへのリンク（2026-12-17）
+    open_app(page, base_url)
+    fill(page, "张")
+    hrefs = page.eval_on_selector_all("#k-links a.jitenon", "as => as.map(a => decodeURIComponent(a.href))")
+    assert hrefs == ["https://kanji.jitenon.jp/cat/search?getdata=5F35&search=match&how=漢字"]
+    fill(page, "働")   # 日本だけの字
+    hrefs = page.eval_on_selector_all("#k-links a.jitenon", "as => as.map(a => decodeURIComponent(a.href))")
+    assert hrefs == ["https://kanji.jitenon.jp/cat/search?getdata=50CD&search=match&how=漢字"]
