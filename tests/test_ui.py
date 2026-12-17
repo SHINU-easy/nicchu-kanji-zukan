@@ -58,6 +58,16 @@ def test_jp_only_with_cn(page, base_url):
     assert "日本の" not in page.inner_text("#k-form").split("中国ではこの字")[0][-30:] and "中国ではこの字にあたります" not in page.inner_text("#k-form")
 
 
+def test_kawari_ji(page, base_url):
+    # 代わりの字（同じ字の別の形。2026-12-17）：沉→沈。睿→叡は日本だけの字の注意と重ねない
+    open_app(page, base_url)
+    fill(page, "沉")
+    assert "日本の戸籍には、同じ字の別の形“沈”（常用漢字）を使えます" in page.inner_text("#k-form")
+    fill(page, "睿")
+    t = page.inner_text("#k-form")
+    assert "日本では“叡”（人名用漢字）を使います" in t and "同じ字の別の形" not in t
+
+
 def test_links(page, base_url):
     open_app(page, base_url)
     fill(page, "张")

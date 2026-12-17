@@ -45,7 +45,12 @@ function renderChars(p) {
     ? `<p class="note">${jpChars.length
       ? bi(`日本の${jpOnly.map(x => `“${btn(x)}”（${esc(x.ja)}）`).join('・')}も、中国ではこの字にあたります。`, `日本的${jpOnly.map(x => `“${btn(x)}”（${esc(x.zh)}）`).join('、')}在中国也对应这个字。`)
       : bi(`日本では${jpOnly.map(x => `“${btn(x)}”（${esc(x.ja)}）`).join('・')}を使います。`, `在日本用${jpOnly.map(x => `“${btn(x)}”（${esc(x.zh)}）`).join('、')}。`)}</p>` : '';
-  const form = sec('k-form', '字形', '字形', `${plate}<p class="kubun">${kubunWords(p.kubun)}</p>${merged}${jpOnlyNote}`);
+  // 代わりの字（同じ字の別の形。日本の戸籍に使えない字で、常用・人名用に同じ字の別の形がある字。2026-12-17 上野先生の選択）
+  const kw = (p.kw || []).filter(j => !jpOnly.some(x => x.k.normalize('NFC') === j.c))
+    .map(j => ({ k: j.c, ja: j.k === '常用' ? '常用漢字' : '人名用漢字', zh: j.k === '常用' ? '常用汉字' : '人名用汉字' }));
+  const kwNote = kw.length
+    ? `<p class="note">${bi(`日本の戸籍には、同じ字の別の形${kw.map(x => `“${btn(x)}”（${esc(x.ja)}）`).join('・')}を使えます。`, `在日本户籍中，可以用同一个字的另一种字形${kw.map(x => `“${btn(x)}”（${esc(x.zh)}）`).join('、')}。`)}</p>` : '';
+  const form = sec('k-form', '字形', '字形', `${plate}<p class="kubun">${kubunWords(p.kubun)}</p>${merged}${jpOnlyNote}${kwNote}`);
 
   // 戸籍に使えない字の日本語の読み（上野先生が確かめたものだけ。2026-12-16）
   const yomiRows = y => `<li><b lang="ja" class="nojp">${esc(p.zj)}</b>　${y.on.length || y.kun.length
