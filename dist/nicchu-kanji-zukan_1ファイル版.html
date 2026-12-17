@@ -233,7 +233,10 @@ function renderChars(p) {
       ? `${y.on.length ? `${bi('音', '音读')}：${esc(y.on.join('、'))}` : ''}${y.kun.length ? `　${bi('訓', '训读')}：${esc(y.kun.join('、'))}` : ''}`
       : bi('日本でふつうに使う読みはありません', '在日本没有常用的读音')}</li>`
     + (y.ref.length ? `<li class="src">${bi('参考（ふだんは使わない読み）', '参考（平时不用的读音）')}：<span lang="ja">${esc(y.ref.join('、'))}</span></li>` : '')
-    + `<li class="src">${bi('常用漢字・人名用漢字にない字なので、日本の戸籍には使えません。読みは Unicode の漢字データ Unihan によります。', '不在常用汉字、人名用汉字中，不能用于日本户籍。读音依据 Unicode 汉字数据库 Unihan。')}</li>`;
+    // 読みのない字には「読みは Unihan によります」を出さない（2026-12-17 上野先生選択）
+    + `<li class="src">${y.on.length || y.kun.length || y.ref.length
+      ? bi('常用漢字・人名用漢字にない字なので、日本の戸籍には使えません。読みは Unicode の漢字データ Unihan によります。', '不在常用汉字、人名用汉字中，不能用于日本户籍。读音依据 Unicode 汉字数据库 Unihan。')
+      : bi('常用漢字・人名用漢字にない字なので、日本の戸籍には使えません。', '不在常用汉字、人名用汉字中，不能用于日本户籍。')}</li>`;
   const onkun = p.jp.length
     ? p.jp.map(j => `<li><b lang="ja">${esc(j.c)}</b>　${j.on.length ? `${bi('音', '音读')}：${esc(j.on.join('、'))}` : ''}${j.kun.length ? `　${bi('訓', '训读')}：${esc(j.kun.join('、'))}` : ''}</li>`).join('')
     : p.yomi ? yomiRows(p.yomi)
