@@ -101,5 +101,7 @@ def test_yomi_not_koseki(page, base_url):
     assert "鄧" in page.inner_text("#k-form") and "戸籍には使えない" in page.inner_text("#k-form")
     rd = page.inner_text("#k-read")
     assert "トウ" in rd and "ドウ" in rd and "参考" in rd
-    fill(page, "圾")  # まだ確かめていない字は出さない
-    assert "日本の音読み・訓読みはありません" in page.inner_text("#k-read")
+    # 読みの確認は 2026-12-17 に全字が終わった。“圾”は「ふだんの読みなし」で採用し、Unihan の読みは参考として出す
+    fill(page, "圾")
+    rd = page.inner_text("#k-read")
+    assert "日本でふつうに使う読みはありません" in rd and "参考" in rd and "ギュウ" in rd
