@@ -42,7 +42,7 @@ function renderChars(p) {
   // 戸籍に使えない字の日本語の読み（上野先生が確かめたものだけ。2026-12-16）
   const yomiRows = y => `<li><b lang="ja" class="nojp">${esc(p.zj)}</b>　${y.on.length || y.kun.length
       ? `${y.on.length ? `${bi('音', '音读')}：${esc(y.on.join('、'))}` : ''}${y.kun.length ? `　${bi('訓', '训读')}：${esc(y.kun.join('、'))}` : ''}`
-      : bi('日本でふつうに使う読みはありません', '在日本没有常用的读音')}</li>`
+      : bi('日本でふつうに使う読みはありません', '在日本没有常用的读音')}${y.c ? bi(`（“${esc(y.c)}”の読み）`, `（“${esc(y.c)}”的读音）`) : ''}</li>`
     + (y.ref.length ? `<li class="src">${bi('参考（ふだんは使わない読み）', '参考（平时不用的读音）')}：<span lang="ja">${esc(y.ref.join('、'))}</span></li>` : '')
     // 読みのない字には「読みは Unihan によります」を出さない（2026-12-17 上野先生選択）
     + `<li class="src">${y.on.length || y.kun.length || y.ref.length

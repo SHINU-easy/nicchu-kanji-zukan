@@ -105,3 +105,7 @@ def test_yomi_not_koseki(page, base_url):
     fill(page, "圾")
     rd = page.inner_text("#k-read")
     assert "日本でふつうに使う読みはありません" in rd and "参考" in rd and "ギュウ" in rd
+    # 日本での字形と違う字で読みを引いた字は、その字を出す（2026-12-17）
+    fill(page, "巅")
+    rd = page.inner_text("#k-read")
+    assert "テン" in rd and "いただき" in rd and "“巓”の読み" in rd
