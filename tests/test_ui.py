@@ -160,3 +160,11 @@ def test_plate_two_rows_on_phone(page, base_url):
     assert len(tops) == 3 and len(set(tops)) == 2
     h = page.eval_on_selector(".tile.jp .glyphs span", "s => s.getBoundingClientRect().height")
     assert h > 38, h  # 1段のとき（約28px）より大きい
+
+
+def test_plate_label_kantaiji(page, base_url):
+    # 字形の枠の見出しは「簡体字」（2026-12-17 上野先生指示。もとは「中国（簡体字）」）
+    open_app(page, base_url)
+    fill(page, "欧")
+    t = page.inner_text(".tile.cn figcaption")
+    assert t.startswith("簡体字") and "中国" not in t

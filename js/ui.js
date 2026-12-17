@@ -34,7 +34,7 @@ function renderChars(p) {
   const twChars = p.fan.length ? p.fan : [p.simp];
   const nMax = Math.max(1, twChars.length, jpChars.length);
   const plate = `<div class="plate">
-    ${tile('中国（簡体字）', '中国（简体字）', [p.simp], 'cn', 'zh-CN', nMax)}
+    ${tile('簡体字', '简体字', [p.simp], 'cn', 'zh-CN', nMax)}
     ${tile('繁体字', '繁体字', twChars, 'tw', 'zh-TW', nMax)}
     ${!jpChars.length && p.yomi ? tile('日本での字形（戸籍には使えない）', '日本的字形（不可用于户籍）', [p.zj], 'jp nojp', 'ja', nMax) : tile('日本の字', '日本字形', jpChars, 'jp', 'ja', nMax)}
   </div>`;
@@ -101,7 +101,7 @@ function renderChars(p) {
 
 function renderJpOnly(key) {
   const r = data.jp_only[key];
-  const plate = `<div class="plate">${tile('中国（簡体字）', '中国（简体字）', [], 'cn', 'zh-CN')}${tile('繁体字', '繁体字', [], 'tw', 'zh-TW')}${tile('日本の字', '日本字形', [key], 'jp', 'ja')}</div>`;
+  const plate = `<div class="plate">${tile('簡体字', '简体字', [], 'cn', 'zh-CN')}${tile('繁体字', '繁体字', [], 'tw', 'zh-TW')}${tile('日本の字', '日本字形', [key], 'jp', 'ja')}</div>`;
   const kubun = r.cn
     ? bi(`中国では使わない字形（日本の字・${esc(r.kind)}）。中国では“${esc(r.cn)}”の字を使います。`, `中国不使用这个字形，相应地用“${esc(r.cn)}”。`)
     : bi(`中国では使わない字（日本だけの字・${esc(r.kind)}）`, '中国不使用的字（只在日本使用）');
