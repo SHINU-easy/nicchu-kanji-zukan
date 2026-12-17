@@ -18,8 +18,9 @@ async function loadData() {
 }
 
 const sec = (id, ja, cn, body) => `<section class="card" id="${id}"><h2>${ja}<span class="zh" lang="zh-CN">${cn}</span></h2>${body}</section>`;
-const tile = (label, labelZh, glyphs, cls, lang) => `<figure class="tile ${cls}">
-  <div class="glyphs" lang="${lang}">${glyphs.length ? glyphs.map(g => `<span>${esc(g)}</span>`).join('') : '<span class="none">—</span>'}</div>
+// n：同じ字形の欄の中でいちばん多い字の数。3つの枠で字の大きさをそろえる（2026-12-17）
+const tile = (label, labelZh, glyphs, cls, lang, n = glyphs.length) => `<figure class="tile ${cls}">
+  <div class="glyphs n${Math.min(Math.max(n, 1), 4)}" lang="${lang}">${glyphs.length ? glyphs.map(g => `<span>${esc(g)}</span>`).join('') : '<span class="none">—</span>'}</div>
   <figcaption>${bi(label, labelZh)}</figcaption></figure>`;
 
 function kubunWords(k) {
@@ -30,10 +31,12 @@ function kubunWords(k) {
 
 function renderChars(p) {
   const jpChars = p.jp.map(j => j.c);
+  const twChars = p.fan.length ? p.fan : [p.simp];
+  const nMax = Math.max(1, twChars.length, jpChars.length);
   const plate = `<div class="plate">
-    ${tile('中国（簡体字）', '中国（简体字）', [p.simp], 'cn', 'zh-CN')}
-    ${tile('繁体字', '繁体字', p.fan.length ? p.fan : [p.simp], 'tw', 'zh-TW')}
-    ${!jpChars.length && p.yomi ? tile('日本での字形（戸籍には使えない）', '日本的字形（不可用于户籍）', [p.zj], 'jp nojp', 'ja') : tile('日本の字', '日本字形', jpChars, 'jp', 'ja')}
+    ${tile('中国（簡体字）', '中国（简体字）', [p.simp], 'cn', 'zh-CN', nMax)}
+    ${tile('繁体字', '繁体字', twChars, 'tw', 'zh-TW', nMax)}
+    ${!jpChars.length && p.yomi ? tile('日本での字形（戸籍には使えない）', '日本的字形（不可用于户籍）', [p.zj], 'jp nojp', 'ja', nMax) : tile('日本の字', '日本字形', jpChars, 'jp', 'ja', nMax)}
   </div>`;
   const merged = p.jp.length > 1
     ? `<p class="note">${bi(`簡体字では同じ字になる：${esc(jpChars.join('・'))}`, `在简体字中是同一个字：${esc(jpChars.join('、'))}`)}</p>` : '';

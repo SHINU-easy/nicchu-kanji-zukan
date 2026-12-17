@@ -135,3 +135,16 @@ def test_yomi_not_koseki(page, base_url):
     fill(page, "巅")
     rd = page.inner_text("#k-read")
     assert "テン" in rd and "いただき" in rd and "“巓”の読み" in rd
+
+
+def test_plate_glyph_align(page, base_url):
+    # 字形：3つの枠で字の高さ・大きさをそろえ、補助線をつける（2026-12-17 上野先生指示）
+    for w in (390, 1000):
+        page.set_viewport_size({"width": w, "height": 900})
+        open_app(page, base_url)
+        for c in ("欧", "发"):
+            fill(page, c)
+            boxes = page.eval_on_selector_all(".plate .glyphs span", "ss => ss.map(s => { const r = s.getBoundingClientRect(); return [r.top, r.height]; })")
+            assert len({round(t) for t, h in boxes}) == 1 and len({round(h) for t, h in boxes}) == 1, (w, c, boxes)
+            bg = page.eval_on_selector(".plate .glyphs span", "s => getComputedStyle(s).backgroundImage")
+            assert "svg" in bg

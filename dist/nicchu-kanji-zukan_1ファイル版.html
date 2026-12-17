@@ -43,7 +43,14 @@ header p{margin:.6em 0 0;max-width:44em}
 /* 字形の見本（この図鑑のいちばん大事な所）：国ごとの書体で大きく並べる */
 .plate{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .tile{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
-.tile .glyphs{flex:1;display:flex;justify-content:center;align-items:center;gap:.15em;padding:18px 8px 10px;font-size:4.6rem;line-height:1.1;min-height:7.2rem}
+/* 字形：字の高さをそろえ、補助線（十字の点線）をつける（2026-12-17 上野先生指示）。字の欄は高さを決め、見出しの行数が違っても字の位置が動かないようにする */
+.tile .glyphs{flex:none;display:flex;justify-content:center;align-items:center;gap:.08em;box-sizing:content-box;height:1.3em;padding:16px 8px;font-size:4.6rem;line-height:1}
+.tile .glyphs span{display:inline-flex;align-items:center;justify-content:center;width:1.3em;height:1.3em;line-height:1;border:1px solid #C9D0DA;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0V100M0 50H100' stroke='%23C9D0DA' stroke-width='1' stroke-dasharray='4 4' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.tile .glyphs span.none{border:0;background:none;color:var(--line)}
+.tile .glyphs.n2 span{font-size:.6em}
+.tile .glyphs.n3 span{font-size:.44em}
+.tile .glyphs.n4 span{font-size:.34em}
+.tile figcaption{flex:1}
 .tile.cn .glyphs{font-family:var(--zh-serif);color:var(--ai)}
 .tile.tw .glyphs{font-family:var(--tw-serif);color:var(--ink)}
 .tile.jp .glyphs{font-family:var(--ja-serif);color:var(--take)}
@@ -95,7 +102,7 @@ footer{margin-top:36px;font-size:.82rem;color:var(--sub)}
 footer p{margin:.3em 0}
 
 @media (max-width:640px){
-  .tile .glyphs{font-size:3rem;min-height:5rem}
+  .tile .glyphs{font-size:3rem;padding:12px 6px}
   .rows{grid-template-columns:1fr}
   .tile figcaption .zh{display:block;margin:0}
 }
@@ -209,8 +216,9 @@ async function loadData() {
 }
 
 const sec = (id, ja, cn, body) => `<section class="card" id="${id}"><h2>${ja}<span class="zh" lang="zh-CN">${cn}</span></h2>${body}</section>`;
-const tile = (label, labelZh, glyphs, cls, lang) => `<figure class="tile ${cls}">
-  <div class="glyphs" lang="${lang}">${glyphs.length ? glyphs.map(g => `<span>${esc(g)}</span>`).join('') : '<span class="none">—</span>'}</div>
+// n：同じ字形の欄の中でいちばん多い字の数。3つの枠で字の大きさをそろえる（2026-12-17）
+const tile = (label, labelZh, glyphs, cls, lang, n = glyphs.length) => `<figure class="tile ${cls}">
+  <div class="glyphs n${Math.min(Math.max(n, 1), 4)}" lang="${lang}">${glyphs.length ? glyphs.map(g => `<span>${esc(g)}</span>`).join('') : '<span class="none">—</span>'}</div>
   <figcaption>${bi(label, labelZh)}</figcaption></figure>`;
 
 function kubunWords(k) {
@@ -221,10 +229,12 @@ function kubunWords(k) {
 
 function renderChars(p) {
   const jpChars = p.jp.map(j => j.c);
+  const twChars = p.fan.length ? p.fan : [p.simp];
+  const nMax = Math.max(1, twChars.length, jpChars.length);
   const plate = `<div class="plate">
-    ${tile('中国（簡体字）', '中国（简体字）', [p.simp], 'cn', 'zh-CN')}
-    ${tile('繁体字', '繁体字', p.fan.length ? p.fan : [p.simp], 'tw', 'zh-TW')}
-    ${!jpChars.length && p.yomi ? tile('日本での字形（戸籍には使えない）', '日本的字形（不可用于户籍）', [p.zj], 'jp nojp', 'ja') : tile('日本の字', '日本字形', jpChars, 'jp', 'ja')}
+    ${tile('中国（簡体字）', '中国（简体字）', [p.simp], 'cn', 'zh-CN', nMax)}
+    ${tile('繁体字', '繁体字', twChars, 'tw', 'zh-TW', nMax)}
+    ${!jpChars.length && p.yomi ? tile('日本での字形（戸籍には使えない）', '日本的字形（不可用于户籍）', [p.zj], 'jp nojp', 'ja', nMax) : tile('日本の字', '日本字形', jpChars, 'jp', 'ja', nMax)}
   </div>`;
   const merged = p.jp.length > 1
     ? `<p class="note">${bi(`簡体字では同じ字になる：${esc(jpChars.join('・'))}`, `在简体字中是同一个字：${esc(jpChars.join('、'))}`)}</p>` : '';
